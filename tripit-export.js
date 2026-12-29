@@ -4,6 +4,37 @@
     alert("Open tripit.com and sign in first, then paste this again.");
     return;
   }
+  // A small box in the corner of the page shows progress, then the result.
+  const make = (tag, css, text) => {
+    const el = document.createElement(tag);
+    el.style.cssText = "all:initial;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,sans-serif;" + css;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const old = document.getElementById("tripstow-export");
+  if (old) old.remove();
+  const box = make("div", "position:fixed;right:20px;bottom:20px;z-index:2147483647;display:block;width:374px;max-width:calc(100vw - 40px);padding:18px 20px 20px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,.25)");
+  box.id = "tripstow-export";
+  box.setAttribute("role", "status");
+  const heading = make("div", "display:block;font-size:17px;line-height:1.35;font-weight:700;color:#0f172a", "Finding your trips");
+  const track = make("div", "display:block;height:8px;margin:14px 0 0;background:#e0f2fe;border-radius:8px;overflow:hidden");
+  const bar = make("div", "display:block;width:0;height:8px;background:#0369a1;border-radius:8px;transition:width .3s");
+  const detail = make("div", "display:block;margin-top:10px;font-size:14px;line-height:1.45;color:#475569", "This can take a minute. Keep this tab open.");
+  track.append(bar);
+  box.append(make("div", "display:block;margin-bottom:6px;font-size:13px;font-weight:700;color:#0369a1", "TripStow"), heading, track, detail);
+  document.body.append(box);
+  const say = (title, text) => {
+    heading.textContent = title;
+    detail.textContent = text;
+  };
+  const button = (tag, text, strong) => make(tag, "display:inline-block;margin:14px 8px 0 0;padding:9px 14px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid #0369a1;" + (strong ? "background:#0369a1;color:#fff" : "background:#fff;color:#0369a1"), text);
+  const stop = (title, text) => {
+    say(title, text);
+    track.remove();
+    const close = button("button", "Close");
+    close.onclick = () => box.remove();
+    box.append(close);
+  };
   const log = (text) => console.log("[TripIt export] " + text);
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const list = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -53,11 +84,12 @@
     }
   } catch (e) {
     const signedOut = e.status === 401 || e.status === 403;
-    alert(signedOut ? "TripIt says you are signed out. Sign in to tripit.com, then paste this again." : "TripIt did not send your trips (" + e.message + "). Nothing was saved. Try again in a few minutes.");
+    if (signedOut) stop("TripIt says you are signed out", "Sign in to tripit.com, then paste the script again.");
+    else stop("TripIt did not send your trips", "Nothing was saved (" + e.message + "). Paste the script again in a few minutes.");
     return;
   }
   if (!found.size) {
-    alert("TripIt returned no trips. Check you are signed in to the right TripIt account, then paste this again.");
+    stop("No trips found", "Check you are signed in to the right TripIt account, then paste the script again.");
     return;
   }
 
@@ -69,6 +101,13 @@
   const title = document.title;
   let next = 0;
   let done = 0;
+  const started = Date.now();
+  const progress = () => {
+    const minutes = Math.ceil(((Date.now() - started) / done) * (queue.length - done) / 60000);
+    say("Saving trip " + Math.min(done + 1, queue.length) + " of " + queue.length, (done < 8 ? "" : minutes < 2 ? "Less than a minute left. " : "About " + minutes + " minutes left. ") + "Keep this tab open.");
+    bar.style.width = (done / queue.length) * 100 + "%";
+  };
+  progress();
   const work = async () => {
     while (next < queue.length) {
       const i = next++;
@@ -81,6 +120,7 @@
         missed.push(t.display_name || t.start_date || "A trip");
       }
       done++;
+      progress();
       log("Trip " + done + " of " + queue.length);
       document.title = done + " of " + queue.length + " trips";
     }
@@ -90,7 +130,7 @@
   document.title = title;
   const trips = saved.filter(Boolean);
   if (!trips.length) {
-    alert("TripIt listed your trips but would not open them. Nothing was saved. Try again in a few minutes.");
+    stop("TripIt would not open your trips", "Nothing was saved. Paste the script again in a few minutes.");
     return;
   }
 
@@ -98,11 +138,21 @@
   const link = document.createElement("a");
   link.href = URL.createObjectURL(file);
   link.download = "tripit-export.json";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Kept for ten minutes: Chrome asks before a second download from the same page.
-  setTimeout(() => URL.revokeObjectURL(link.href), 600000);
+  const download = () => {
+    document.body.append(link);
+    link.click();
+    link.remove();
+  };
+  download();
+
+  bar.style.width = "100%";
   if (missed.length) log("Not saved: " + missed.join(", "));
-  alert("Saved " + trips.length + " trips as tripit-export.json." + (missed.length ? " TripIt would not open " + missed.length + ": " + missed.slice(0, 5).join(", ") + (missed.length > 5 ? " and more" : "") + ". Paste this again to retry." : "") + " If your browser asks to allow downloads, choose Allow. Then import the file at tripstow.com, under Settings, Import history.");
+  say("Saved " + trips.length + (trips.length === 1 ? " trip" : " trips"), "Look for tripit-export.json in your downloads. Not there? Choose Download again." + (missed.length ? " TripIt would not open " + missed.length + ": " + missed.slice(0, 5).join(", ") + (missed.length > 5 ? " and more" : "") + ". Paste the script again to retry." : ""));
+  const open = button("a", "Import into TripStow", true);
+  open.href = "https://tripstow.com/app/settings/import";
+  open.target = "_blank";
+  open.rel = "noopener noreferrer";
+  const again = button("button", "Download again");
+  again.onclick = download;
+  box.append(open, again);
 })();

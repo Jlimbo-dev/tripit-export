@@ -16,7 +16,7 @@
 2. Open [tripit.com](https://www.tripit.com/) and sign in.
 3. Open the browser console. In Chrome or Edge, press Ctrl + Shift + J on Windows, or Cmd + Option + J on a Mac.
 4. Paste the script and press Enter. If Chrome stops you pasting, type `allow pasting`, press Enter, and paste again.
-5. Keep the tab open while it counts through your trips. A long history takes a few minutes, then downloads as `tripit-export.json`.
+5. A small box in the corner shows progress. Keep the tab open: a long history takes a few minutes, then downloads as `tripit-export.json`.
 
 ## How to export TripIt to CSV or Excel
 
