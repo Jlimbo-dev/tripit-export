@@ -1,0 +1,3 @@
+Trip name,Type,Date,Departure time,Arrival date,Arrival time,From,To,Number,Airline,Aircraft,Seat,Class,Coach,Terminal,Gate,Hotel,City,Country,Address,Check-in,Check-out,Ship,Ports,Confirmation
+"New York, May 2024",flight,2024-05-23,10:05,2024-05-23,13:00,LHR,JFK,BA117,British Airways,,,,,,,,,,,,,,,EXAMPL
+"New York, May 2024",hotel,,,,,,,,,,,,,,,The Harbour Hotel,New York,US,"New York, US",2024-05-23,2024-05-30,,,

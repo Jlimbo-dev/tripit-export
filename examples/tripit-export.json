@@ -1,0 +1,58 @@
+{
+  "tripstow_tripit_export": 1,
+  "exported_at": "2026-12-29T12:00:00.000Z",
+  "trips": [
+    {
+      "Trip": {
+        "uuid": "00000000-0000-0000-0000-000000000001",
+        "display_name": "New York, May 2024",
+        "start_date": "2024-05-23",
+        "end_date": "2024-05-30"
+      },
+      "AirObject": [
+        {
+          "supplier_conf_num": "EXAMPL",
+          "Segment": [
+            {
+              "StartDateTime": {
+                "date": "2024-05-23",
+                "time": "10:05:00",
+                "timezone": "Europe/London"
+              },
+              "EndDateTime": {
+                "date": "2024-05-23",
+                "time": "13:00:00",
+                "timezone": "America/New_York"
+              },
+              "start_airport_code": "LHR",
+              "end_airport_code": "JFK",
+              "marketing_airline": "British Airways",
+              "marketing_airline_code": "BA",
+              "marketing_flight_number": "117"
+            }
+          ]
+        }
+      ],
+      "LodgingObject": [
+        {
+          "supplier_name": "The Harbour Hotel",
+          "StartDateTime": {
+            "date": "2024-05-23",
+            "time": "15:00:00",
+            "timezone": "America/New_York"
+          },
+          "EndDateTime": {
+            "date": "2024-05-30",
+            "time": "11:00:00",
+            "timezone": "America/New_York"
+          },
+          "Address": {
+            "city": "New York",
+            "country": "US"
+          }
+        }
+      ]
+    }
+  ],
+  "missed": []
+}
